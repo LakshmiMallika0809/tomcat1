@@ -6,16 +6,19 @@
 
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>com.pandu</groupId>
-    <artifactId>pandu</artifactId>
-    <version>1.0.0</version>
-
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
         <version>3.5.7</version>
         <relativePath/>
     </parent>
+
+    <groupId>com.pandu</groupId>
+    <artifactId>pandu</artifactId>
+    <version>1.0.0</version>
+
+    <!-- WAR packaging for external Tomcat -->
+    <packaging>war</packaging>
 
     <properties>
         <java.version>17</java.version>
@@ -42,11 +45,18 @@
             <scope>runtime</scope>
         </dependency>
 
-        <!-- JUnit 5 and Spring Boot Testing -->
+        <!-- JUnit 5 Testing -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
+        </dependency>
+
+        <!-- External Tomcat Support -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-tomcat</artifactId>
+            <scope>provided</scope>
         </dependency>
 
     </dependencies>
