@@ -1,0 +1,464 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Pandu Store - Online Shopping</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f5f6fa;
+    color: #222;
+}
+
+header {
+    background: #151515;
+    color: white;
+    padding: 20px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.logo {
+    color: #ffb703;
+    font-size: 27px;
+    font-weight: bold;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin-left: 20px;
+}
+
+.hero {
+    background: linear-gradient(120deg, #14213d, #264653);
+    color: white;
+    text-align: center;
+    padding: 85px 20px;
+}
+
+.hero h1 {
+    font-size: 42px;
+    margin-bottom: 15px;
+}
+
+.hero p {
+    font-size: 18px;
+    margin-bottom: 25px;
+}
+
+.hero button {
+    padding: 14px 30px;
+    border: none;
+    border-radius: 5px;
+    background: #ffb703;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.container {
+    padding: 45px 7%;
+}
+
+.section-title {
+    text-align: center;
+    font-size: 30px;
+    margin-bottom: 35px;
+}
+
+.products {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(220px, 1fr));
+    gap: 25px;
+}
+
+.product {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 3px 12px #00000015;
+    transition: 0.3s;
+}
+
+.product:hover {
+    transform: translateY(-5px);
+}
+
+.product img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+}
+
+.product-info {
+    padding: 18px;
+}
+
+.product-info h3 {
+    margin-bottom: 10px;
+}
+
+.product-info p {
+    color: #777;
+    margin-bottom: 12px;
+    min-height: 35px;
+}
+
+.price {
+    color: #16803c;
+    font-size: 22px;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.product button {
+    width: 100%;
+    background: #151515;
+    color: white;
+    padding: 12px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.product button:hover {
+    background: #ffb703;
+    color: black;
+}
+
+.cart {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+}
+
+.cart h2 {
+    margin-bottom: 20px;
+}
+
+.cart-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 0;
+    border-bottom: 1px solid #ddd;
+    flex-wrap: wrap;
+}
+
+.cart-item button {
+    padding: 7px 12px;
+    cursor: pointer;
+}
+
+.total {
+    text-align: right;
+    margin-top: 20px;
+}
+
+.checkout {
+    background: #16803c;
+    color: white;
+    border: none;
+    padding: 13px 25px;
+    border-radius: 5px;
+    margin-top: 15px;
+    cursor: pointer;
+}
+
+footer {
+    background: #151515;
+    color: white;
+    padding: 25px;
+    text-align: center;
+    margin-top: 40px;
+}
+
+@media(max-width: 600px) {
+    header {
+        justify-content: center;
+    }
+
+    nav a {
+        margin: 8px;
+    }
+
+    .hero h1 {
+        font-size: 30px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">PANDU STORE</div>
+
+    <nav>
+        <a href="#">Home</a>
+        <a href="#products">Products</a>
+        <a href="#cart">
+            Cart (<span id="cart-count">0</span>)
+        </a>
+    </nav>
+</header>
+
+<section class="hero">
+    <h1>Welcome to Pandu Store</h1>
+
+    <p>
+        Discover amazing products at affordable prices.
+    </p>
+
+    <button onclick="goToProducts()">
+        Shop Now
+    </button>
+</section>
+
+<section class="container" id="products">
+
+    <h2 class="section-title">Our Products</h2>
+
+    <div class="products" id="product-list">
+        Loading products...
+    </div>
+
+</section>
+
+<section class="container" id="cart">
+
+    <div class="cart">
+
+        <h2>Your Shopping Cart</h2>
+
+        <div id="cart-items">
+            Your cart is empty.
+        </div>
+
+        <div class="total">
+            <h3 id="total">Total: ₹0.00</h3>
+
+            <button class="checkout" onclick="checkout()">
+                Checkout
+            </button>
+        </div>
+
+    </div>
+
+</section>
+
+<footer>
+    <p>© 2026 Pandu Store. All Rights Reserved.</p>
+</footer>
+
+<script>
+
+let products = [];
+
+let cart = JSON.parse(
+    localStorage.getItem("panduCart") || "[]"
+);
+
+function goToProducts() {
+    document.getElementById("products")
+        .scrollIntoView({ behavior: "smooth" });
+}
+
+// Load products from Java backend
+async function loadProducts() {
+
+    const container = document.getElementById("product-list");
+
+    try {
+
+        const response = await fetch("/api/products");
+
+        if (!response.ok) {
+            throw new Error("Failed to load products");
+        }
+
+        products = await response.json();
+
+        container.innerHTML = "";
+
+        products.forEach(product => {
+
+            const card = document.createElement("div");
+            card.className = "product";
+
+            const img = document.createElement("img");
+            img.src = product.imageUrl;
+            img.alt = product.name;
+
+            img.onerror = () => {
+                img.src = "https://placehold.co/500x300?text=Product";
+            };
+
+            const info = document.createElement("div");
+            info.className = "product-info";
+
+            const name = document.createElement("h3");
+            name.textContent = product.name;
+
+            const description = document.createElement("p");
+            description.textContent = product.description;
+
+            const price = document.createElement("div");
+            price.className = "price";
+            price.textContent = "₹" + product.price.toFixed(2);
+
+            const button = document.createElement("button");
+            button.textContent = "Add to Cart";
+
+            button.addEventListener("click", () => {
+                addToCart(product.id);
+            });
+
+            info.append(name, description, price, button);
+            card.append(img, info);
+
+            container.appendChild(card);
+        });
+
+        displayCart();
+
+    } catch (error) {
+
+        container.textContent =
+            "Unable to load products. Please refresh the page.";
+
+        console.error(error);
+    }
+}
+
+// Add products to cart
+function addToCart(id) {
+
+    const existing = cart.find(item => item.id === id);
+
+    if (existing) {
+        existing.quantity++;
+    } else {
+        cart.push({
+            id: id,
+            quantity: 1
+        });
+    }
+
+    saveCart();
+
+    alert("Product added to cart!");
+}
+
+// Save cart in browser
+function saveCart() {
+
+    localStorage.setItem(
+        "panduCart",
+        JSON.stringify(cart)
+    );
+
+    displayCart();
+}
+
+// Display cart items
+function displayCart() {
+
+    const cartContainer =
+        document.getElementById("cart-items");
+
+    let total = 0;
+    let count = 0;
+
+    cartContainer.innerHTML = "";
+
+    cart.forEach(item => {
+
+        const product = products.find(
+            p => p.id === item.id
+        );
+
+        if (!product) return;
+
+        const subtotal = product.price * item.quantity;
+
+        total += subtotal;
+        count += item.quantity;
+
+        const row = document.createElement("div");
+        row.className = "cart-item";
+
+        const name = document.createElement("span");
+        name.textContent =
+            product.name + " × " + item.quantity;
+
+        const amount = document.createElement("span");
+        amount.textContent =
+            "₹" + subtotal.toFixed(2);
+
+        const remove = document.createElement("button");
+        remove.textContent = "Remove";
+
+        remove.addEventListener("click", () => {
+            removeItem(item.id);
+        });
+
+        row.append(name, amount, remove);
+        cartContainer.appendChild(row);
+    });
+
+    if (count === 0) {
+        cartContainer.textContent = "Your cart is empty.";
+    }
+
+    document.getElementById("total").textContent =
+        "Total: ₹" + total.toFixed(2);
+
+    document.getElementById("cart-count").textContent =
+        count;
+}
+
+// Remove item
+function removeItem(id) {
+
+    cart = cart.filter(item => item.id !== id);
+
+    saveCart();
+}
+
+// Checkout sample
+function checkout() {
+
+    if (cart.length === 0) {
+        alert("Your shopping cart is empty!");
+        return;
+    }
+
+    alert(
+        "Thank you for shopping at Pandu Store! " +
+        "Online payment is not configured yet."
+    );
+}
+
+// Start website
+loadProducts();
+
+</script>
+
+</body>
+</html>
