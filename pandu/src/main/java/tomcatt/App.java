@@ -4,15 +4,26 @@ package tomcatt;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.builder.SpringApplicationBuilder;
+import org.springframework.boot.web.servlet.support.SpringBootServletInitializer;
 import org.springframework.context.annotation.Bean;
 
 @SpringBootApplication
-public class App {
+public class App extends SpringBootServletInitializer {
 
+    // Required for external Tomcat deployment
+    @Override
+    protected SpringApplicationBuilder configure(
+            SpringApplicationBuilder application) {
+        return application.sources(App.class);
+    }
+
+    // Application entry point
     public static void main(String[] args) {
         SpringApplication.run(App.class, args);
     }
 
+    // Insert sample products when the database is empty
     @Bean
     CommandLineRunner addSampleProducts(ProductRepository repository) {
         return args -> {
